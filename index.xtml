@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>AvaperHub | VPN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; background: linear-gradient(160deg, #300028, #800077); color: #fff; padding: 20px; min-height: 100vh; }
+  .card { max-width: 400px; margin: 0 auto; background: rgba(0,0,0,.42); border-radius: 18px; padding: 22px; box-shadow: 0 4px 20px rgba(0,0,0,.3); }
+  h1 { margin-top: 0; font-size: 22px; text-align: center; }
+  .status { margin: 12px 0; font-size: 14px; }
+  .ok { color: #4ade80; }
+  .btn { display: block; width: 100%; padding: 13px; border-radius: 14px; font-size: 16px; font-weight: 600; text-decoration: none; margin: 9px 0; border: none; cursor: pointer; }
+  .btn-primary { background: #8b1a68; color: #fff; }
+  .btn-secondary { background: rgba(255,255,255,.12); color: #fff; }
+  .hint { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 14px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>AvaperHub | VPN</h1>
+  <div class="status" id="state">Загрузка…</div>
+  <div id="app" class="hide"></div>
+  <div id="empty" class="hide"><div class="hint">Откройте страницу через бота — ссылка с параметром ?sub=… подставится автоматически.</div></div>
+</div>
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const url = new URL(location.href);
+  let sub = url.searchParams.get('sub');
+  if (!sub) sub = localStorage.getItem('vpn_sub');
+
+  function render() {
+    const state = document.getElementById('state');
+    const app = document.getElementById('app');
+    const empty = document.getElementById('empty');
+    if (sub) {
+      localStorage.setItem('vpn_sub', sub);
+      state.innerHTML = '<span class="ok">Готово ✅</span>';
+      app.innerHTML = `
+        <a class="btn btn-primary" href="javascript:;" onclick="go('happ://add/', this.dataset.sub)">⚡ Импорт в Happ</a>
+        <a class="btn btn-primary" href="javascript:;" onclick="go('v2raytun://import/', this.dataset.sub)">⚡ Импорт в v2RayTun</a>
+        <a class="btn btn-secondary" href="${sub}" target="_blank">🌐 Открыть ссылку</a>
+      `;
+      app.querySelector('[data-sub]').dataset.sub = sub;
+    } else {
+      state.textContent = 'Ссылка не найдена. Откройте страницу через бота.';
+      empty.classList.remove('hide');
+      app.classList.add('hide');
+    }
+  }
+
+  function go(base, s) {
+    const link = base + encodeURIComponent(s);
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(link;
+    else location.href = link;
+  }
+
+  render();
+</script>
+</body>
+</html>
